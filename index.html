@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>App de familias (práctica)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi cole">
+<meta name="theme-color" content="#C50016">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#C50016;--lila:#CDBAE4;--ink:#2b2b2b;--soft:#777;--ok:#5FAD8A;--ko:#D9474B;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.3 Montserrat,-apple-system,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;background:#fff}
+.screen.on{display:flex}
+header{background:var(--red);color:#fff;padding:calc(var(--top) + 14px) 20px 16px;display:flex;align-items:center;gap:12px;min-height:calc(var(--top) + 64px);flex:none}
+header h1{margin:0;font-size:21px;font-weight:500;flex:1}
+header.c h1{text-align:center;margin-right:34px}
+.ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+h2{font-size:24px;font-weight:500;margin:0;padding:0 20px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 18px}
+.sec a{color:var(--red);font-size:17px;padding-right:20px;text-decoration:none}
+</style>
+</head>
+<body>
+
+<style>
+.card{margin:0 20px;border-radius:24px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08);overflow:hidden;border-top:16px solid var(--lila)}
+.al{display:flex;gap:22px;align-items:center;padding:38px 22px 18px}
+.av{position:relative;flex:none;width:96px;height:96px;border-radius:50%;background:#e9e3f1;display:grid;place-items:center;color:#a89bbd;font-size:38px;font-weight:600}
+.av span{position:absolute;right:-6px;bottom:-8px;width:40px;height:40px;border-radius:50%;background:#e4e4e4;display:grid;place-items:center;color:var(--red)}
+.av span svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.nm{font-size:20px;font-weight:500}
+.cen{font-size:22px;color:#555;line-height:1.25;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;justify-content:space-between;padding:16px 22px 26px}
+.acts button{display:flex;align-items:center;gap:10px;font-size:17px;min-height:44px}
+.acts svg{color:var(--red)}
+.months{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:0 4px}
+.months::-webkit-scrollbar,.days::-webkit-scrollbar{display:none}
+.months button{flex:none;font-size:17px;color:#888;padding:6px 18px 10px;border-bottom:3px solid transparent;scroll-snap-align:center}
+.months button.on{color:#555;border-color:var(--red)}
+.days{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:18px 20px 14px;scroll-snap-type:x mandatory}
+.day{flex:none;width:170px;min-height:190px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.08);overflow:hidden;scroll-snap-align:start}
+.day b{display:block;background:var(--lila);padding:16px 12px;font-size:21px;font-weight:500}
+.day p{margin:0;padding:14px 12px;font-size:17px;color:#555}
+.empty{text-align:center;color:#666;font-size:18px;padding:30px 20px}
+</style>
+<section class="screen on" id="home">
+  <header><h1 id="hola">¡Hola!</h1><button aria-label="Notificaciones"><svg class="ico" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="#fff" stroke="#fff"/><path d="M10 21h4"/></svg></button></header>
+  <div class="body">
+    <h2 style="margin-top:14px">Alumnos</h2>
+    <div class="card" style="margin-top:44px">
+      <div class="al">
+        <div class="av" id="ini">?<span><svg viewBox="0 0 24 24"><path d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></span></div>
+        <div><div class="nm" id="nm"></div><div class="cen" id="cen"></div><div class="cen" id="cur"></div></div>
+      </div>
+      <div class="acts">
+        <button data-go="horario"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Horario</button>
+        <button data-go="notas"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Notas</button>
+        <button data-go="faltas"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>Faltas</button>
+      </div>
+    </div>
+    <div class="sec"><h2>Agenda</h2><a href="#" data-go="agenda">Ver todo</a></div>
+    <div class="months" id="months"></div>
+    <div class="days" id="days"></div>
+    <div class="sec"><h2>Tablón</h2><a href="#" data-go="tablon">Ver todo</a></div>
+    <div class="empty">No tienes noticias este mes</div>
+    <p class="empty" style="font-size:13px;color:#999;padding-top:0">Práctica de clase · datos de ejemplo</p>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:14px 20px 16px;border-bottom:2px solid #ccc;flex:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font-size:18px;color:#555;padding:10px 26px;border-radius:12px;min-height:44px}
+.tabs button.on{background:var(--red);color:#fff}
+.list{padding:22px 20px;display:grid;gap:22px}
+.sub{border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.08);padding:16px 22px 14px 24px;display:grid;grid-template-columns:1fr auto;gap:42px 16px}
+.sub b{font-weight:500;font-size:19px;line-height:1.3;max-width:15em}
+.sub i{font-style:normal;color:#777;font-size:18px;grid-column:1}
+.pill{grid-row:1;grid-column:2;align-self:start;min-width:46px;height:38px;border-radius:19px;color:#fff;display:grid;place-items:center;font-size:17px;padding:0 12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #eee}
+.row small{color:#777}
+</style>
+<section class="screen" id="notas">
+  <header class="c"><button data-back aria-label="Volver"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h1>Calificaciones</h1></header>
+  <div class="tabs" id="evs"></div>
+  <div class="body"><div class="list" id="subs"></div></div>
+</section>
+
+<section class="screen" id="sub">
+  <header class="c"><button data-back aria-label="Volver"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h1 id="subt">Pantalla</h1></header>
+  <div class="body" id="subb"></div>
+</section>
+
+<style>
+nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid #eee;padding:8px 4px calc(var(--bot) + 6px);background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;color:#444;min-width:60px;min-height:44px}
+nav button.on{color:var(--red)}
+nav[hidden]{display:none}
+nav svg{width:30px;height:30px}
+</style>
+<nav id="nav" style="position:fixed;left:0;right:0;bottom:0;z-index:5"></nav>
+
+<script>
+{
+// Datos de ejemplo: cámbialos por los vuestros
+const D={
+  alumno:{nombre:'Pablo',centro:'',curso:'(IFCS02) 2º de C.F.G.S. Desarrollo de Aplicaciones Multiplataforma'},
+  meses:['Septiembre','Octubre','Noviembre','Diciembre','Enero','Febrero','Marzo','Abril','Mayo','Junio'],
+  evaluaciones:{
+    '1ª Evaluación':[['Acceso a datos','Comunes',6],['Desarrollo de interfaces','Comunes',8],['Digitalización aplicada a los sectores productivos (GS)','Comunes',8],['Inglés profesional (GS)','Comunes',7],['Itinerario personal para la empleabilidad II','Comunes',6],['Módulo profesional optativo II','Optativas',7],['Programación de servicios y procesos','Comunes',7],['Programación multimedia y dispositivos móviles','Comunes',8],['Sistemas de gestión empresarial','Comunes',7],['Sostenibilidad aplicada al sistema productivo','Comunes',6]],
+    '2ª Evaluación':[],'Final Ordinaria':[],'Final Extraordinaria':[]},
+  horario:[['Lunes',[['08:30','Acceso a datos'],['10:20','Desarrollo de interfaces'],['12:30','Inglés profesional (GS)']]],
+           ['Martes',[['08:30','Programación multimedia y dispositivos móviles'],['11:15','Sistemas de gestión empresarial']]],
+           ['Miércoles',[['08:30','Programación de servicios y procesos'],['12:30','Digitalización aplicada']]],
+           ['Jueves',[['08:30','Desarrollo de interfaces'],['11:15','Itinerario personal para la empleabilidad II']]],
+           ['Viernes',[['08:30','Módulo profesional optativo II'],['11:15','Sostenibilidad aplicada']]]],
+  faltas:[['18/12/2026','Programación de servicios y procesos','Injustificada'],['15/12/2026','Acceso a datos','Justificada'],['11/12/2026','Desarrollo de interfaces','Retraso'],['02/12/2026','Inglés profesional (GS)','Retraso'],['26/11/2026','Sostenibilidad aplicada al sistema productivo','Justificada'],['20/11/2026','Sistemas de gestión empresarial','Injustificada'],['06/11/2026','Programación multimedia y dispositivos móviles','Justificada'],['21/10/2026','Itinerario personal para la empleabilidad II','Retraso']]
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+$('hola').textContent=`¡Hola ${D.alumno.nombre}!`;
+$('nm').textContent=D.alumno.nombre;$('cen').textContent=D.alumno.centro;$('cur').textContent=D.alumno.curso;
+$('ini').firstChild.textContent=D.alumno.nombre[0];
+
+// Agenda a partir de la fecha real de hoy
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],DIA=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+const hoy=new Date();hoy.setHours(0,0,0,0);
+function evento(f){const m=f.getMonth(),d=f.getDate();
+  if((m===11&&d>=22)||(m===0&&d<=7))return 'Vacaciones de Navidad';
+  if(m===11&&d===21)return 'Último día del trimestre';
+  if(m===3&&d>=1&&d<=10)return 'Vacaciones de Semana Santa';
+  return '';}
+D.agenda={};
+for(let i=0;i<300;i++){const f=new Date(hoy);f.setDate(hoy.getDate()+i);const e=evento(f);if(e){(D.agenda[MES[f.getMonth()]]??=[]).push([`${DIA[f.getDay()]} ${f.getDate()}`,e]);}}
+let mes=MES[hoy.getMonth()];
+function agenda(){
+  $('months').innerHTML=D.meses.map(m=>`<button class="${m===mes?'on':''}" data-m="${m}">${m}</button>`).join('');
+  const d=D.agenda[mes]||[];
+  $('days').innerHTML=d.length?d.map(([f,t])=>`<div class="day"><b>${esc(f)}</b><p>${esc(t)}</p></div>`).join(''):'<div class="empty" style="width:100%">No hay eventos este mes</div>';
+  $('months').querySelector('.on').scrollIntoView({inline:'center',block:'nearest'});
+}
+$('months').onclick=e=>{const m=e.target.dataset.m;if(m){mes=m;agenda();}};
+
+let ev='1ª Evaluación';
+function notas(){
+  $('evs').innerHTML=Object.keys(D.evaluaciones).map(k=>`<button class="${k===ev?'on':''}" data-e="${k}">${k}</button>`).join('');
+  const l=D.evaluaciones[ev];
+  $('subs').innerHTML=l.length?l.map(([n,t,g])=>`<div class="sub"><b>${esc(n)}</b><span class="pill" style="background:var(--${g>=5?'ok':'ko'})">${g}</span><i>${esc(t)}</i></div>`).join(''):'<div class="empty">No hay calificaciones publicadas</div>';
+}
+$('evs').onclick=e=>{const k=e.target.dataset.e;if(k){ev=k;notas();}};
+
+const SUB={
+  horario:['Horario',()=>D.horario.map(([d,c])=>`<h2 style="margin:20px 0 6px">${d}</h2>`+c.map(([h,a])=>`<div class="row"><span>${esc(a)}</span><small>${h}</small></div>`).join('')).join('')],
+  faltas:['Faltas',()=>D.faltas.map(([f,a,t])=>`<div class="row"><span>${esc(a)}<br><small>${f}</small></span><small style="color:${t==='Injustificada'?'var(--ko)':'#777'}">${t}</small></div>`).join('')],
+  agenda:['Agenda',()=>Object.entries(D.agenda).map(([m,l])=>`<h2 style="margin:20px 0 6px">${m}</h2>`+l.map(([f,t])=>`<div class="row"><span>${esc(t)}</span><small>${esc(f)}</small></div>`).join('')).join('')],
+  tablon:['Tablón',()=>'<div class="empty">No tienes noticias este mes</div>'],
+  alumnos:['Alumnos',()=>`<div class="row"><span>${esc(D.alumno.nombre)}<br><small>${esc(D.alumno.curso)}</small></span></div>`],
+  centros:['Centros',()=>`<div class="row"><span>Centro educativo</span></div>`],
+  mensajes:['Mensajes',()=>'<div class="empty">No tienes mensajes</div>'],
+  mas:['Más',()=>['Mi perfil','Ajustes','Ayuda','Cerrar sesión'].map(x=>`<div class="row"><span>${x}</span><small>›</small></div>`).join('')+'<p class="empty" style="font-size:13px">Réplica hecha como práctica de clase · datos de ejemplo</p>']
+};
+
+const tabsNav=[['home','Home','<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor" stroke="none"/>'],
+ ['alumnos','Alumnos','<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5zM14 15c3 0 8 1 8 5h-8"/>'],
+ ['centros','Centros','<path d="M3 21V9h6V5l6-2v6h6v12zM9 21v-6h6v6M9 9v2"/>'],
+ ['mensajes','Mensajes','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+ ['mas','Más','<path d="M4 7h16M4 12h16M4 17h16"/>']];
+let tab='home';
+function nav(){$('nav').innerHTML=tabsNav.map(([k,l,p])=>`<button class="${k===tab?'on':''}" data-tab="${k}"><svg class="ico" viewBox="0 0 24 24">${p}</svg>${l}</button>`).join('');}
+
+const stack=[];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('nav').hidden=id==='notas'||(id==='sub'&&stack.length>0&&!SUB[tab]);}
+function go(k){
+  if(k==='notas'){notas();stack.push(k);show('notas');return;}
+  const [t,f]=SUB[k];$('subt').textContent=t;$('subb').innerHTML=f();
+  stack.push(k);show('sub');$('nav').hidden=true;
+}
+function back(){stack.pop();tab='home';nav();show('home');}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'),b=e.target.closest('[data-back]'),t=e.target.closest('[data-tab]');
+  if(g){e.preventDefault();go(g.dataset.go);}
+  else if(b)back();
+  else if(t){tab=t.dataset.tab;nav();stack.length=0;if(tab==='home')show('home');else{const[ti,f]=SUB[tab];$('subt').textContent=ti;$('subb').innerHTML=f();show('sub');$('nav').hidden=false;}
+    document.querySelectorAll('#sub [data-back]').forEach(x=>x.style.visibility=tab==='home'||stack.length?'visible':'hidden');}
+});
+// el botón atrás solo se ve cuando venimos del inicio
+const ob=new MutationObserver(()=>{const v=stack.length?'visible':'hidden';document.querySelectorAll('#sub [data-back]').forEach(x=>x.style.visibility=v);});
+ob.observe($('subb'),{childList:true});
+// las pantallas dejan sitio a la barra inferior
+document.querySelectorAll('.body').forEach(b=>b.style.paddingBottom='calc(var(--bot) + 96px)');
+agenda();nav();
+}
+</script>
+</body>
+</html>
